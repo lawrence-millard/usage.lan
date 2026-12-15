@@ -17,7 +17,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: rustfmt
-      - run: cargo fmt --all --check
+      - name: Check workspace formatting (core + server)
+        working-directory: dashboard
+        run: cargo fmt --all --check
+      # The UI has its own workspace and is not covered by --all above.
+      - name: Check UI formatting
+        working-directory: dashboard/crates/usage-ui
+        run: cargo fmt --all --check
 
   build:
     name: Build & test
@@ -34,6 +40,6 @@ jobs:
       - name: Build workspace (core + server)
         working-directory: dashboard
         run: cargo build --workspace --all-targets
-      - name: Test core
+      - name: Test workspace (core + server)
         working-directory: dashboard
-        run: cargo test -p usage-core
+        run: cargo test --workspace

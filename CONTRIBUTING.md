@@ -68,12 +68,16 @@ cargo fmt --all --check
 (cd crates/usage-ui && cargo fmt --all --check)
 cargo build --workspace --all-targets
 cargo test --workspace
+TZ=America/New_York cargo test -p usage-server
 ```
 
 The build and test commands cover both `usage-core` and `usage-server`, including
 their unit, integration, and documentation tests when present. If you add
 non-trivial logic (e.g. a new aggregator or parser), add a small unit test alongside
 it.
+
+CI also repeats server tests in `America/New_York` to exercise local-date
+aggregation in a timezone with daylight-saving transitions.
 
 CI checks UI formatting but does not build or test the UI. For UI changes, also
 run `trunk build --release` from `dashboard/crates/usage-ui/` and exercise the

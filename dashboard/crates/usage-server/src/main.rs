@@ -35,8 +35,7 @@ async fn usage_handler(
     let out = tokio::task::spawn_blocking(move || reader.read())
         .await
         .unwrap_or_default();
-    let report =
-        aggregate::build_report(&out.records, out.sources, &agent, days, Local::now());
+    let report = aggregate::build_report(&out.records, out.sources, &agent, days, Local::now());
     Json(report)
 }
 
@@ -55,9 +54,8 @@ fn header_layer(name: &'static str, value: &'static str) -> SetResponseHeaderLay
 async fn main() {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
-    let dist = std::env::var("USAGE_DIST").unwrap_or_else(|_| {
-        concat!(env!("CARGO_MANIFEST_DIR"), "/../usage-ui/dist").to_string()
-    });
+    let dist = std::env::var("USAGE_DIST")
+        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../usage-ui/dist").to_string());
     log::info!("serving static files from {dist}");
 
     let state = AppState {
@@ -83,7 +81,11 @@ async fn main() {
         443
     };
     let addr = format!("0.0.0.0:{port}");
-    let scheme = if cert.is_some() && key.is_some() { "https" } else { "http" };
+    let scheme = if cert.is_some() && key.is_some() {
+        "https"
+    } else {
+        "http"
+    };
 
     println!();
     println!("  AI usage dashboard running");

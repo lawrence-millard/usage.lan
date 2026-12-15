@@ -410,7 +410,10 @@ mod tests {
         for (month, today, yesterday, previous) in [(3, 11, 10, 9), (11, 4, 3, 2)] {
             let now = at(2024, month, today, 12, 0);
             let records = [
-                record(at(2024, month, previous, 23, 59).timestamp_millis(), "codex"),
+                record(
+                    at(2024, month, previous, 23, 59).timestamp_millis(),
+                    "codex",
+                ),
                 record(at(2024, month, yesterday, 0, 0).timestamp_millis(), "codex"),
                 record(at(2024, month, today, 0, 0).timestamp_millis(), "codex"),
             ];

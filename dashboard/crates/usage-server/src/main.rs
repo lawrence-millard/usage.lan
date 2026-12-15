@@ -95,7 +95,10 @@ fn csv_response(report: &UsageReport) -> Response {
     (
         [
             (CONTENT_TYPE, "text/csv; charset=utf-8"),
-            (CONTENT_DISPOSITION, "attachment; filename=\"usage-daily.csv\""),
+            (
+                CONTENT_DISPOSITION,
+                "attachment; filename=\"usage-daily.csv\"",
+            ),
         ],
         export::daily_csv(&report.agent, &report.by_day),
     )
@@ -315,7 +318,11 @@ mod tests {
                 );
             }
         }
-        let health = client.get(format!("{url}/api/health")).send().await.unwrap();
+        let health = client
+            .get(format!("{url}/api/health"))
+            .send()
+            .await
+            .unwrap();
         assert_eq!(health.text().await.unwrap(), "ok");
         server.abort();
     }
@@ -343,7 +350,11 @@ mod tests {
                     .send()
                     .await
                     .unwrap();
-                assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{route}?{query}");
+                assert_eq!(
+                    response.status(),
+                    StatusCode::BAD_REQUEST,
+                    "{route}?{query}"
+                );
             }
             let response = client.get(format!("{url}{route}")).send().await.unwrap();
             assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);

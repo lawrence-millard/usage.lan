@@ -61,7 +61,10 @@ mod tests {
             ),
             "date,agent,cost_usd,tokens,sessions\r\n\"2026-01-01\",\"codex\",0,0,0\r\n\"2026-01-02\",\"codex\",0.000001,42,2\r\n"
         );
-        assert_eq!(daily_csv("all", &[]), "date,agent,cost_usd,tokens,sessions\r\n");
+        assert_eq!(
+            daily_csv("all", &[]),
+            "date,agent,cost_usd,tokens,sessions\r\n"
+        );
     }
 
     #[test]
@@ -70,14 +73,7 @@ mod tests {
         write_text(&mut text, "a,\"b\"\r\nc");
         assert_eq!(text, "\"a,\"\"b\"\"\r\nc\"");
         for value in [
-            "=1+1",
-            "+cmd",
-            "-cmd",
-            "@SUM(A1)",
-            "  =1",
-            "\tvalue",
-            "\rvalue",
-            "\nvalue",
+            "=1+1", "+cmd", "-cmd", "@SUM(A1)", "  =1", "\tvalue", "\rvalue", "\nvalue",
         ] {
             let mut escaped = String::new();
             write_text(&mut escaped, value);

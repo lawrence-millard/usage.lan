@@ -68,10 +68,17 @@ Open `http://localhost:PORT/` in a browser. You can filter by agent (All / OpenC
 
 ```
 GET /api/usage?agent=opencode&days=30
+GET /api/usage.csv?agent=opencode&days=30
 GET /api/health
 ```
 
-`agent` ∈ `all | opencode | codex | cursor` (default `all`). `days` > 0 (default `30`), or `-1` for all time.
+Both usage endpoints accept `agent` ∈ `all | opencode | codex | cursor` (default `all`) and `days` from `1` through `3660` (default `30`), or `-1` for all available history. Invalid filters return HTTP `400`; a failed reader task returns HTTP `500` rather than an empty successful report.
+
+The JSON endpoint returns the full usage report. The CSV endpoint downloads `usage-daily.csv` (`text/csv; charset=utf-8`) with columns `date,agent,cost_usd,tokens,sessions`. Its rows match the JSON report's `by_day` array, in the same order, with the selected agent in each row. Dates use the server's local timezone; fixed windows include zero-usage days, while all-time exports include only days with usage. Costs are numeric USD estimates without display rounding. CSV text is quoted and spreadsheet formula prefixes are neutralized.
+
+```sh
+curl --fail 'http://localhost:8080/api/usage.csv?agent=all&days=30' -o usage-daily.csv
+```
 
 ### Environment variables
 

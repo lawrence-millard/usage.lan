@@ -43,3 +43,8 @@ jobs:
       - name: Test workspace (core + server)
         working-directory: dashboard
         run: cargo test --workspace
+      - name: Test server in a daylight-saving timezone
+        working-directory: dashboard
+        env:
+          TZ: America/New_York
+        run: cargo test -p usage-server

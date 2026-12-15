@@ -76,7 +76,11 @@ fn read_cursor_blocking() -> (Vec<UsageRecord>, SourceStatus) {
     {
         Ok(rt) => rt,
         Err(e) => {
-            let stat = status("cursor", "Cursor", &Err(format!("runtime init failed: {e}")));
+            let stat = status(
+                "cursor",
+                "Cursor",
+                &Err(format!("runtime init failed: {e}")),
+            );
             return (Vec::new(), stat);
         }
     };
@@ -408,12 +412,12 @@ const CURSOR_USER_AGENT: &str =
 
 fn cursor_state_value(key: &str) -> Option<String> {
     let db = home().join("Library/Application Support/Cursor/User/globalStorage/state.vscdb");
-    let conn = rusqlite::Connection::open_with_flags(
-        &db,
-        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-    )
-    .ok()?;
-    let mut stmt = conn.prepare("SELECT value FROM ItemTable WHERE key = ?1 LIMIT 1").ok()?;
+    let conn =
+        rusqlite::Connection::open_with_flags(&db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .ok()?;
+    let mut stmt = conn
+        .prepare("SELECT value FROM ItemTable WHERE key = ?1 LIMIT 1")
+        .ok()?;
     let mut rows = stmt.query_map([key], |r| r.get::<_, String>(0)).ok()?;
     let value = rows.next()?.ok()?.trim().to_string();
     if value.is_empty() {
@@ -437,11 +441,7 @@ fn jwt_subject(token: &str) -> Option<String> {
 fn cursor_session_cookie(token: &str) -> Option<String> {
     let subject = jwt_subject(token)?;
     let parts: Vec<&str> = subject.split('|').collect();
-    let user_id = if parts.len() > 1 {
-        parts[1]
-    } else {
-        parts[0]
-    };
+    let user_id = if parts.len() > 1 { parts[1] } else { parts[0] };
     if user_id.is_empty() {
         return None;
     }
@@ -501,8 +501,8 @@ async fn fetch_cursor_csv(cookie: &str, start_ms: i64, end_ms: i64) -> Result<St
 
 async fn read_cursor() -> (Vec<UsageRecord>, SourceStatus) {
     let result = (|| async move {
-        let access_token =
-            cursor_state_value("cursorAuth/accessToken").ok_or_else(|| "no cursor access token in Cursor state".to_string())?;
+        let access_token = cursor_state_value("cursorAuth/accessToken")
+            .ok_or_else(|| "no cursor access token in Cursor state".to_string())?;
 
         // The CSV export needs the session cookie, not the bearer token.
         let cookie = cursor_session_cookie(&access_token)

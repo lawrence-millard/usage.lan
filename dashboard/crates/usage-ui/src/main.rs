@@ -1,8 +1,8 @@
 use futures::AsyncReadExt;
 use open_gpui::prelude::*;
 use open_gpui::{
-    div, px, rgb, size, App, Bounds, Context, ElementId, FontWeight, Task, Window,
-    WindowBounds, WindowOptions,
+    div, px, rgb, size, App, Bounds, Context, ElementId, FontWeight, Task, Window, WindowBounds,
+    WindowOptions,
 };
 use usage_core::models::*;
 
@@ -42,7 +42,9 @@ impl Dashboard {
             let url = format!("/api/usage?agent={}&days={}", agent, days);
 
             let res = async {
-                let resp = client.get(&url, open_gpui::http_client::AsyncBody::empty(), true).await?;
+                let resp = client
+                    .get(&url, open_gpui::http_client::AsyncBody::empty(), true)
+                    .await?;
                 if !resp.status().is_success() {
                     return Err(anyhow::anyhow!("HTTP status {}", resp.status()));
                 }
@@ -51,7 +53,8 @@ impl Dashboard {
                 body.read_to_end(&mut buf).await?;
                 let report: UsageReport = serde_json::from_slice(&buf)?;
                 Ok(report)
-            }.await;
+            }
+            .await;
 
             this.update(cx, |this, cx| {
                 this.is_loading = false;
@@ -64,21 +67,22 @@ impl Dashboard {
                     }
                 }
                 cx.notify();
-            }).ok();
+            })
+            .ok();
         }));
     }
 }
 
 // Color Palette Constants
-const BG_PAGE: u32 = 0xf3f4f6;       // Gray 100
-const BG_CARD: u32 = 0xffffff;       // White
-const BORDER_COLOR: u32 = 0xe5e7eb;   // Gray 200
-const TEXT_MAIN: u32 = 0x111827;     // Gray 900
-const TEXT_MUTED: u32 = 0x4b5563;    // Gray 600
-const TEXT_LIGHT: u32 = 0x9ca3af;    // Gray 400
-const COLOR_BLUE: u32 = 0x3b82f6;    // Blue 500
-const COLOR_GREEN: u32 = 0x10b981;   // Emerald 500
-const COLOR_RED: u32 = 0xef4444;     // Red 500
+const BG_PAGE: u32 = 0xf3f4f6; // Gray 100
+const BG_CARD: u32 = 0xffffff; // White
+const BORDER_COLOR: u32 = 0xe5e7eb; // Gray 200
+const TEXT_MAIN: u32 = 0x111827; // Gray 900
+const TEXT_MUTED: u32 = 0x4b5563; // Gray 600
+const TEXT_LIGHT: u32 = 0x9ca3af; // Gray 400
+const COLOR_BLUE: u32 = 0x3b82f6; // Blue 500
+const COLOR_GREEN: u32 = 0x10b981; // Emerald 500
+const COLOR_RED: u32 = 0xef4444; // Red 500
 
 impl Render for Dashboard {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -116,7 +120,13 @@ impl Render for Dashboard {
         ];
 
         let agent_selector = agent_options.into_iter().enumerate().fold(
-            div().flex().flex_row().gap_1().bg(rgb(0xe5e7eb)).p_1().rounded_lg(),
+            div()
+                .flex()
+                .flex_row()
+                .gap_1()
+                .bg(rgb(0xe5e7eb))
+                .p_1()
+                .rounded_lg(),
             |row, (idx, (val, label))| {
                 let is_selected = self.selected_agent == val;
                 row.child(
@@ -147,7 +157,13 @@ impl Render for Dashboard {
         ];
 
         let days_selector = days_options.into_iter().enumerate().fold(
-            div().flex().flex_row().gap_1().bg(rgb(0xe5e7eb)).p_1().rounded_lg(),
+            div()
+                .flex()
+                .flex_row()
+                .gap_1()
+                .bg(rgb(0xe5e7eb))
+                .p_1()
+                .rounded_lg(),
             |row, (idx, (val, label))| {
                 let is_selected = self.selected_days == val;
                 row.child(
@@ -229,16 +245,31 @@ impl Render for Dashboard {
                             .text_color(rgb(COLOR_RED))
                             .child("Failed to fetch dashboard data"),
                     )
-                    .child(div().text_sm().text_color(rgb(TEXT_MUTED)).child(err.clone())),
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(rgb(TEXT_MUTED))
+                            .child(err.clone()),
+                    ),
             );
         } else if let Some(report) = &self.report {
             // --- SOURCE STATUS HEADER BADGES ---
             let mut status_row = div().flex().flex_row().gap_3().flex_wrap();
             for src in &report.sources {
                 let (color_bg, color_txt, dot_color, status_txt) = if src.ok {
-                    (0xd1fae5, 0x065f46, 0x10b981, format!("{} ({})", src.name, src.detail))
+                    (
+                        0xd1fae5,
+                        0x065f46,
+                        0x10b981,
+                        format!("{} ({})", src.name, src.detail),
+                    )
                 } else {
-                    (0xfef2f2, 0x991b1b, 0xef4444, format!("{}: {}", src.name, src.detail))
+                    (
+                        0xfef2f2,
+                        0x991b1b,
+                        0xef4444,
+                        format!("{}: {}", src.name, src.detail),
+                    )
                 };
                 status_row = status_row.child(
                     div()
@@ -314,13 +345,21 @@ impl Render for Dashboard {
                 .child(render_stat_card(
                     "Selected Window",
                     &format!("${:.2}", report.window.cost),
-                    &format!("{} tokens / {} sessions", format_number(report.window.tokens), report.window.sessions),
+                    &format!(
+                        "{} tokens / {} sessions",
+                        format_number(report.window.tokens),
+                        report.window.sessions
+                    ),
                     TEXT_MUTED,
                 ));
             main_content = main_content.child(cards_grid);
 
             // --- DAILY CHART ---
-            let max_cost = report.by_day.iter().map(|d| d.cost).fold(0.001_f64, |a, b| a.max(b));
+            let max_cost = report
+                .by_day
+                .iter()
+                .map(|d| d.cost)
+                .fold(0.001_f64, |a, b| a.max(b));
             let mut chart_bars = div()
                 .flex()
                 .flex_row()
@@ -333,7 +372,7 @@ impl Render for Dashboard {
             for (idx, day) in report.by_day.iter().enumerate() {
                 let height_ratio = (day.cost / max_cost) as f32;
                 let bar_height = px((height_ratio * 110.0).max(4.0));
-                
+
                 chart_bars = chart_bars.child(
                     div()
                         .flex()
@@ -345,7 +384,11 @@ impl Render for Dashboard {
                                 .id(ElementId::NamedInteger("bar".into(), idx as u64))
                                 .w(px(24.))
                                 .h(bar_height)
-                                .bg(rgb(if height_ratio > 0.0 { COLOR_BLUE } else { 0xe5e7eb }))
+                                .bg(rgb(if height_ratio > 0.0 {
+                                    COLOR_BLUE
+                                } else {
+                                    0xe5e7eb
+                                }))
                                 .rounded_t_sm(),
                         )
                         .child(
@@ -512,7 +555,10 @@ impl Render for Dashboard {
                                         .rounded_sm()
                                         .child(
                                             div()
-                                                .id(ElementId::NamedInteger("model_bar".into(), idx as u64))
+                                                .id(ElementId::NamedInteger(
+                                                    "model_bar".into(),
+                                                    idx as u64,
+                                                ))
                                                 .h_full()
                                                 .rounded_sm()
                                                 .bg(rgb(COLOR_BLUE))
@@ -529,11 +575,7 @@ impl Render for Dashboard {
                 );
             }
 
-            let mut side_tables = div()
-                .flex()
-                .flex_col()
-                .gap_6()
-                .w(px(350.));
+            let mut side_tables = div().flex().flex_col().gap_6().w(px(350.));
 
             // Sub-Agents table
             let mut agent_table = div()
